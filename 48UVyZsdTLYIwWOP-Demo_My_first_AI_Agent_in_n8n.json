@@ -1,0 +1,1146 @@
+{
+  "name": "Demo: My first AI Agent in n8n",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "47165028-9b60-4122-a5b4-dab31d646f7f",
+              "name": "shop",
+              "value": "={{ $json.shop }}",
+              "type": "string"
+            },
+            {
+              "id": "f859a9a7-ec8a-46fa-8c9c-0d7f2403002d",
+              "name": "gutschein",
+              "value": "={{ $json.gutschein }}",
+              "type": "string"
+            },
+            {
+              "id": "ddec7147-9b2a-46ad-afb6-fb783ccb2ca5",
+              "name": "shoplink",
+              "value": "=shoplink {{ $json.shoplink }}",
+              "type": "string"
+            },
+            {
+              "id": "e3cb0a21-ce3e-48c8-b5eb-04a5a3224cda",
+              "name": "ablauf_datum",
+              "value": "=Ablauf-datum {{ $json.ablauf_datum }}",
+              "type": "string"
+            },
+            {
+              "id": "51a3928e-59c7-417c-b144-a93efb56fc13",
+              "name": "gutscheinwert",
+              "value": "={{ $json.gutscheinwert }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1060,
+        -240
+      ],
+      "id": "b285b4b9-125b-4d7e-b253-1e4ebc62c918",
+      "name": "Clean Gutschein Output"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fa399515-2a7d-4bf0-b54f-303cfe3f10ab",
+              "name": "shopname",
+              "value": "={{ $json.message.content.shop }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        360,
+        -60
+      ],
+      "id": "92f600e0-7363-4b97-b222-b8cdc7a526fe",
+      "name": "Set Shopname"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1c79154a-95bf-4f39-a588-a1d10291881f",
+              "name": "text",
+              "value": "={{ (() => {\n  const shop = $json.shop;\n  const gutschein = $json.gutschein;\n  const gutscheinwert = $json.gutscheinwert || 'exklusives Angebot';\n  const ablauf = new Date($json.ablauf_datum).toLocaleDateString('de-DE');\n  const user = $('WhatsApp Trigger').item.json.from || 'test-user';\n  const shoplink = $json.shoplink; // تم جلبه من قاعدة البيانات\n\n  const trackUrl = `https://gutschein.app.n8n.cloud/webhook/gutschein-redirect?shop=${shop}&code=${gutschein}&user=${user}&shoplink=${encodeURIComponent(shoplink)}`;\n\n  return `🎁 Hier ist dein Gutschein für ${shop}: ${gutschein} (${gutscheinwert})\\n\\n🗓️ Gültig bis: ${ablauf}\\n\\n👉 Direkt zum Shop:\\n${trackUrl}\\n\\n💌 Freunde teilen = gemeinsam sparen!\\n\\nViel Spaß beim Sparen! 💸`;\n})() }}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1320,
+        -240
+      ],
+      "id": "6252ce1f-b885-44fe-935d-2a3e6a1e8cf5",
+      "name": "Antwort an Kunde"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1eb09f5f-5b0e-4b06-8732-adcf69318756",
+              "name": "text",
+              "value": "📭 Leider gibt es aktuell keinen Gutschein für diesen Shop. Schau bald wieder vorbei – wir aktualisieren regelmäßig! ✨",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1560,
+        80
+      ],
+      "id": "75f4df35-5716-4d60-bd7a-fa73c81d22d3",
+      "name": "Gutschein nicht gefunden"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fc24f982-2827-42ee-b54a-8c1192f8b15e",
+              "leftValue": "={{ $input.all().length > 0 && Object.keys($input.all()[0].json || {}).length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        840,
+        -60
+      ],
+      "id": "4285fd12-a445-442b-8924-1f774ba2050f",
+      "name": "Gutschein gefunden?"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Analysiere die folgende Nachricht.\n\nGib als JSON zurück:\n- \"intent\": entweder \"gutschein\", \"smalltalk\", \"hilfe\" oder \"unsinn\"\n- \"shop\": Nur wenn intent = \"gutschein\", sonst null\n\nBeispiel:\n{ \"intent\": \"gutschein\", \"shop\": \"Zara\" }\n\nNachricht: \"{{ $json.text }}\"\n\n"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -340,
+        420
+      ],
+      "id": "3961b2f5-777f-451e-a615-2df50c897c50",
+      "name": "Verstehe Nachricht",
+      "credentials": {
+        "openAiApi": {
+          "id": "bwfi2CgrJ20rm4mx",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8a9f740b-0bf5-4781-b1a6-b36330eaee2b",
+              "name": "text",
+              "value": "Ich helfe dir beim Finden von Gutscheinen.   Sag einfach: „Ich will einen Gutschein für [Shopname]“",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        360,
+        440
+      ],
+      "id": "27b6fb08-f7aa-4ce8-8dc0-2a9df3f1341f",
+      "name": "Set Hilfe"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "513596c8-9ba5-4704-a8f4-97da05e36c58",
+              "name": "text",
+              "value": "Hm, das habe ich nicht verstanden 🤖   Kannst du das bitte anders schreiben?",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        360,
+        700
+      ],
+      "id": "c3e09040-9f1b-422f-aab7-6c0bc4d59c82",
+      "name": "Set Unsinn"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bcf379e7-3d5a-478b-ad83-5566e3e2b388",
+              "name": "text",
+              "value": "Hey 👋 Schön, von dir zu hören!  \nWenn du einen Gutschein brauchst, schreib z. B.:  \n„Ich will einen Gutschein für zara“",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        360,
+        200
+      ],
+      "id": "584c0f0b-e169-43ba-8a45-0dc1fa90f61e",
+      "name": "Set Smalltalk Antwort"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "589603180914143",
+        "recipientPhoneNumber": "+4915772119831",
+        "textBody": "={{ $json.text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        400,
+        960
+      ],
+      "id": "d8efcb08-ab3f-4854-84cd-49a8ea5b232a",
+      "name": "WhatsApp Business Cloud",
+      "webhookId": "069913bd-06a8-4f83-a3e9-8f37edfe5dc4",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "2gwBiwdp0MgPgz8c",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.messages[0].text.body }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "ab857418-1020-4889-b750-013e2683ae26"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8cc77484-c593-49cb-88c6-6c001639d119",
+                    "leftValue": "={{ $json.messages[0].audio.id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Aaudio"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -760,
+        320
+      ],
+      "id": "62d15452-bdd0-4ba7-afa7-d67ae9dd5797",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer cbdd5ffb2a17a08432ecbc8679bc2225"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -740,
+        560
+      ],
+      "id": "1a974af2-0888-4053-8739-815582d75f17",
+      "name": "HTTP Request",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "2gwBiwdp0MgPgz8c",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.content.intent }}",
+                    "rightValue": "gutschein",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "58095c77-1ffd-4ad7-8e77-bc48daefdaff"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "75079544-8c8b-4605-a92c-8eadbe3f273f",
+                    "leftValue": "={{ $json.message.content.intent }}",
+                    "rightValue": "smalltalk",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ad9a7d2d-9bc9-4fff-98c6-af153c64759a",
+                    "leftValue": "={{ $json.message.content.intent }}",
+                    "rightValue": "hilfe",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "76838372-2382-47e1-940d-87eb931a4819",
+                    "leftValue": "={{ $json.message.content.intent }}",
+                    "rightValue": "unsinn",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        100,
+        400
+      ],
+      "id": "e24203be-6159-4d55-bb7e-db1e11b4d917",
+      "name": "Intent Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0532fa88-9682-400e-acca-e494d728b589",
+              "name": "text",
+              "value": "={{ $('WhatsApp Trigger').item.json.messages[0].text.body }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -540,
+        300
+      ],
+      "id": "b8b1ac2f-86ed-4a02-9788-9264d716fed3",
+      "name": "text standardisieren"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $('WhatsApp Trigger').item.json.messages[0].audio.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        -980,
+        560
+      ],
+      "id": "07f5bf8e-c50e-4c93-8a1b-2c312e612400",
+      "name": "Audio Download",
+      "webhookId": "25bd4660-81c8-4a6c-9338-923ea48512e3",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "2gwBiwdp0MgPgz8c",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -500,
+        560
+      ],
+      "id": "f948c372-7766-40bf-bc42-b7c64c081c5d",
+      "name": "Transcribt Recording",
+      "credentials": {
+        "openAiApi": {
+          "id": "bwfi2CgrJ20rm4mx",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1780,
+        320
+      ],
+      "id": "de97bc15-9780-49a9-a020-4b3fcc23bfd2",
+      "name": "WhatsApp Trigger",
+      "webhookId": "d0b03030-16c0-4787-ab2a-d98608724009",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "nlEo9WE6pOKFkDod",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "589603180914143",
+        "recipientPhoneNumber": "+4915772119831",
+        "textBody": "={{ $json.text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        -240
+      ],
+      "id": "fbec725a-227b-4631-81e4-56a9be05af61",
+      "name": "WhatsApp Business Cloud1",
+      "webhookId": "069913bd-06a8-4f83-a3e9-8f37edfe5dc4",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "2gwBiwdp0MgPgz8c",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1c79154a-95bf-4f39-a588-a1d10291881f",
+              "name": "text",
+              "value": "={{ $('Clean Gutschein Output').item.json.gutschein }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1820,
+        -240
+      ],
+      "id": "b197b9d9-7100-465f-a3d9-03fc610cda18",
+      "name": "coupon"
+    },
+    {
+      "parameters": {
+        "useCustomSchema": true,
+        "operation": "getAll",
+        "tableId": "gutscheine",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "shop",
+              "condition": "ilike",
+              "keyValue": "=%{{ $json.shopname.toLowerCase() }}%"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        580,
+        -60
+      ],
+      "id": "87cc1616-537f-405b-af9a-43cf46542226",
+      "name": "research Shop",
+      "alwaysOutputData": true,
+      "notesInFlow": false,
+      "retryOnFail": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "JwZgMt5yny9YsBpe",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "unknown_shops",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "shop",
+              "fieldValue": "={{ $('Set Shopname').item.json.shopname }}"
+            },
+            {
+              "fieldId": "user_number",
+              "fieldValue": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        80
+      ],
+      "id": "aecd652b-2a90-446f-9e7c-440e33ef3eef",
+      "name": "Unknown Shops",
+      "credentials": {
+        "supabaseApi": {
+          "id": "JwZgMt5yny9YsBpe",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "589603180914143",
+        "recipientPhoneNumber": "+4915772119831",
+        "textBody": "={{ $json.text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        1940,
+        80
+      ],
+      "id": "f96068a7-b9e9-4a11-8748-c4bd2a4c8a66",
+      "name": "WhatsApp Business Cloud2",
+      "webhookId": "069913bd-06a8-4f83-a3e9-8f37edfe5dc4",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "2gwBiwdp0MgPgz8c",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6a8981f4-6585-4553-b24b-84b408855166",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1340,
+        320
+      ],
+      "id": "61b60fe5-b41b-4b0c-9441-ce23999583bf",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "744d0902-b2f9-4cb3-a6d3-20d5d6b360f6",
+              "name": "text",
+              "value": "Vielen Dank für Ihr Interesse! 🙏   Leider können wir ohne Ihre Zustimmung zu unseren Datenschutzbestimmungen und Nutzungsbedingungen keine Gutscheine versenden.  Falls Sie es sich anders überlegen, können Sie den Prozess jederzeit neu starten.  Bei Fragen stehen wir Ihnen selbstverständlich gerne zur Verfügung.   Ihr Gutschein-Service-Team 💼",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1220,
+        960
+      ],
+      "id": "95223e07-58f3-495f-824e-fc67390106d5",
+      "name": "Nicht zugestimmt"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "phoneNumberId": "589603180914143",
+        "recipientPhoneNumber": "={{ $json.contacts[0].wa_id }}",
+        "message": "📋 Bevor wir starten:\n\nBitte bestätigen Sie, dass Sie mit unseren Teilnahmebedingungen und der Datenschutzrichtlinie einverstanden sind.\n\n✅ Wir verwenden Ihre Daten ausschließlich zur Verarbeitung Ihrer Gutscheinanfragen und geben keine personenbezogenen Daten an Dritte weiter – außer zum Zwecke der Gutscheinvergabe über unsere Partner.\n\n💡 Mit Ihrer Zustimmung erhalten Sie exklusive Angebote und Rabatte direkt per WhatsApp.\n\nBitte antworten Sie mit „Ja“, um fortzufahren oder mit „Nein“, um den Vorgang abzubrechen.\n\nVielen Dank für Ihr Vertrauen! 🙌",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "✓ Zustimmung",
+            "disapproveLabel": "✗ Ablehnung"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        -1560,
+        320
+      ],
+      "id": "cb72f11b-5ee0-474a-9078-04c95bce20f8",
+      "name": "Zustimmungsfrage",
+      "webhookId": "1cffa90a-6e4b-4d18-aa38-33c68acf3c0e",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "2gwBiwdp0MgPgz8c",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "phoneNumberId": "589603180914143",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "message": "✨ Bereit zum Sparen?\n\nSag uns einfach den Namen deines Lieblingsshops – und dein Gutschein ist auf dem Weg! 🎁",
+        "responseType": "freeText",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        -1120,
+        320
+      ],
+      "id": "cd782a9b-f9f3-4339-b4a8-5602ad8f5e03",
+      "name": "Willkommen Nachricht",
+      "webhookId": "4d13cacd-d1e6-416c-b692-74379c8db1df",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "2gwBiwdp0MgPgz8c",
+          "name": "WhatsApp account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Clean Gutschein Output": {
+      "main": [
+        [
+          {
+            "node": "Antwort an Kunde",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Shopname": {
+      "main": [
+        [
+          {
+            "node": "research Shop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gutschein gefunden?": {
+      "main": [
+        [
+          {
+            "node": "Clean Gutschein Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unknown Shops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verstehe Nachricht": {
+      "main": [
+        [
+          {
+            "node": "Intent Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Antwort an Kunde": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp Business Cloud1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gutschein nicht gefunden": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp Business Cloud2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Smalltalk Antwort": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp Business Cloud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Hilfe": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp Business Cloud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Unsinn": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp Business Cloud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "text standardisieren",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Audio Download",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Transcribt Recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intent Switch": {
+      "main": [
+        [
+          {
+            "node": "Set Shopname",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Smalltalk Antwort",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Hilfe",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Unsinn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "text standardisieren": {
+      "main": [
+        [
+          {
+            "node": "Verstehe Nachricht",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audio Download": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribt Recording": {
+      "main": [
+        [
+          {
+            "node": "Verstehe Nachricht",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Zustimmungsfrage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Business Cloud1": {
+      "main": [
+        [
+          {
+            "node": "coupon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "coupon": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp Business Cloud2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "research Shop": {
+      "main": [
+        [
+          {
+            "node": "Gutschein gefunden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unknown Shops": {
+      "main": [
+        [
+          {
+            "node": "Gutschein nicht gefunden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Willkommen Nachricht",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nicht zugestimmt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nicht zugestimmt": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp Business Cloud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zustimmungsfrage": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Willkommen Nachricht": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateId": "self-building-ai-agent",
+    "templateCredsSetupCompleted": true
+  }
+}

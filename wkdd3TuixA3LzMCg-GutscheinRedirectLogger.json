@@ -1,0 +1,250 @@
+{
+  "name": "GutscheinRedirectLogger",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "gutschein-redirect",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -440,
+        -260
+      ],
+      "id": "b71145d1-3a71-468c-a38b-ad1ae5f2731c",
+      "name": "Webhook",
+      "webhookId": "6aef6b93-678a-4a5a-8966-91aa76e2e839"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "369073a4-3444-4c0e-bfb7-ef346dade6b6",
+              "name": "shop",
+              "value": "={{ $json.query.shop }}",
+              "type": "string"
+            },
+            {
+              "id": "bb094d1c-874a-45cb-8efe-5186d5000362",
+              "name": "code",
+              "value": "={{ $json.query.code }}",
+              "type": "string"
+            },
+            {
+              "id": "0c22a8e5-9e03-413a-afa8-45510da25302",
+              "name": "user",
+              "value": "={{ $json.query.user }}",
+              "type": "string"
+            },
+            {
+              "id": "89291472-9272-4670-9b06-95592dfaf6c0",
+              "name": "shoplink",
+              "value": "={{ decodeURIComponent($json.query.shoplink) }}",
+              "type": "string"
+            },
+            {
+              "id": "ff002499-1a01-4ba3-b6ad-9740de4ef327",
+              "name": "timestamp",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -220,
+        -260
+      ],
+      "id": "e8f36114-7d96-4851-a9f1-821014d636eb",
+      "name": "Extract Query Data"
+    },
+    {
+      "parameters": {
+        "tableId": "clicks",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "shop",
+              "fieldValue": "={{ $json.shop }}"
+            },
+            {
+              "fieldId": "code",
+              "fieldValue": "={{ $json.code }}"
+            },
+            {
+              "fieldId": "user",
+              "fieldValue": "={{ $json.user }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        40,
+        -260
+      ],
+      "id": "2017e227-04e5-4464-9f86-9640b329ff87",
+      "name": "Supabase",
+      "credentials": {
+        "supabaseApi": {
+          "id": "AUYHZbq8ILSTe6gx",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "={{ $json.url }}",
+        "options": {}
+      },
+      "id": "b1672c16-d458-482e-a2ab-c3a97af8d622",
+      "name": "Respond to Webhook1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        500,
+        -260
+      ],
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "27e8ed68-7c46-4319-9bb0-41c39abf7d4f",
+              "name": "url",
+              "value": "={{ $('Extract Query Data').item.json.shoplink.replace(/^shoplink\\s*/, '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        -260
+      ],
+      "id": "328f4ad4-1827-4f44-9d78-62abe7e26972",
+      "name": "Edit Fields"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Query Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Query Data": {
+      "main": [
+        [
+          {
+            "node": "Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "staticData": null,
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "gutschein.app.n8n.cloud",
+            "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+            "accept-encoding": "gzip, br",
+            "accept-language": "de-DE,de;q=0.9,en-US;q=0.8,en;q=0.7,ar-AE;q=0.6,ar;q=0.5",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "2003:c1:3f04:3608:80d1:9725:ba55:9bb2",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "DE",
+            "cf-ray": "948a8160253e1dd2-DUS",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "cookie": "rl_page_init_referrer=RudderEncrypt%3AU2FsdGVkX1%2B5tDxNU4y%2FO8%2FbremjArtGaIFysShNdac%3D; rl_page_init_referring_domain=RudderEncrypt%3AU2FsdGVkX18CBz0u%2BsABkFl%2F9whKA6EK7iGss%2Boh4zg%3D; n8n-auth=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjE0MzI5NjZjLTVjNTgtNDVjMS1iZWEyLTVkM2RmOTgzMjc4NyIsImhhc2giOiJhRlQxQy9rSkMrIiwiaWF0IjoxNzQ4NjgxMzI1LCJleHAiOjE3NDkyODYxMjV9.vB9yY5ps-dC4Xq_IWSpg-0FTwxkQjfrueyG4nnjpWSQ; rl_anonymous_id=RudderEncrypt%3AU2FsdGVkX19cKANWVStdTYXV%2FlRoV8gVaMHE9xy7Hnq82CnSWWiHzeAObr0yCxfYTJwbLaOsgW4c2VA69Szebw%3D%3D; rl_user_id=RudderEncrypt%3AU2FsdGVkX1%2FLXruxpGyL2GRLWN7M%2BfLSDRy5Gov8oqrtISu%2FBAHDAfg6t43m42b6j1ts%2FyIE8bPftHklKb3PyDG%2B4UrlPz46KNgVPI%2FA46Vtvd659LWDM8nGC0CjTysK%2BOxejfPTqEUAbCwXH3iEZnDrJwLoVcQ5mczIHSrk0B0%3D; rl_trait=RudderEncrypt%3AU2FsdGVkX189zWj5OBAhzRu4UaQMzlQ3OVirUBTK1ykQ5p%2FXe7tmQSFL9PYpiQIQuVzFhgLO2Gx57Thv0DzD8Z58bbVu%2BGzhJnGgldQOsbb0uOHml%2FcGSU2I5NJY5NZHhWiBnHap731yNL4IjAqJdJseD2U7FWcDhNCDLoFXVaU%3D; n8n_anonymous_id=4f0fc045-cc9f-4a3b-93eb-0bd99399889e; rl_session=RudderEncrypt%3AU2FsdGVkX19vsA6UzTcN6tbCix69GwOcpQN3f2ugdDkxy%2BABzLiDdSCfG8vpsSGF0cI73YdwY4pSxe%2Bq2B0suL6qgCeC75oBCjp3PGeqyg3kbQagy0OT0iHqWhQfDOsoc4Nqhht3Dp8%2FYe05hNQ5%2BQ%3D%3D; ph_phc_4URIAm1uYfJO7j8kWSe0J8lc8IqnstRLS7Jx8NcakHo_posthog=%7B%22distinct_id%22%3A%2237524397b795ce9d610d8617819e618700e4eaf420a7f4a594959494af04e78a%231432966c-5c58-45c1-bea2-5d3df9832787%22%2C%22%24sesid%22%3A%5B1748736805427%2C%220197284f-cdc1-7d03-808c-04c733384b32%22%2C1748728008129%5D%2C%22%24epp%22%3Atrue%2C%22%24initial_person_info%22%3A%7B%22r%22%3A%22%24direct%22%2C%22u%22%3A%22https%3A%2F%2Fgutschein.app.n8n.cloud%2F%22%7D%7D",
+            "dnt": "1",
+            "priority": "u=0, i",
+            "sec-ch-ua": "\"Chromium\";v=\"136\", \"Google Chrome\";v=\"136\", \"Not.A/Brand\";v=\"99\"",
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-platform": "\"macOS\"",
+            "sec-fetch-dest": "document",
+            "sec-fetch-mode": "navigate",
+            "sec-fetch-site": "none",
+            "sec-fetch-user": "?1",
+            "sec-gpc": "1",
+            "upgrade-insecure-requests": "1",
+            "x-forwarded-for": "2003:c1:3f04:3608:80d1:9725:ba55:9bb2, 172.69.109.163",
+            "x-forwarded-host": "gutschein.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-56-6f4b847c49-jn6k4",
+            "x-is-trusted": "yes",
+            "x-real-ip": "2003:c1:3f04:3608:80d1:9725:ba55:9bb2"
+          },
+          "params": {},
+          "query": {
+            "shop": "Zara",
+            "code": "zara123",
+            "user": "test-user",
+            "shoplink": "shoplink https://www.zara.com/de"
+          },
+          "body": {},
+          "webhookUrl": "https://gutschein.app.n8n.cloud/webhook/gutschein-redirect",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "triggerCount": 1,
+  "meta": {
+    "templateId": "3586",
+    "templateCredsSetupCompleted": true
+  }
+}

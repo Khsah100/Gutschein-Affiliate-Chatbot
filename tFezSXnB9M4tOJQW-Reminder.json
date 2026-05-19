@@ -1,0 +1,308 @@
+{
+  "name": "Reminder",
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        }
+      },
+      "name": "Every Minute",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        500,
+        -120
+      ],
+      "id": "6ad50554-a641-4536-bddc-80c13b10abed"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "clicks",
+        "returnAll": true,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "clicked_at",
+              "condition": "is",
+              "keyValue": "NULL"
+            },
+            {
+              "keyName": "reminder_sent",
+              "condition": "eq",
+              "keyValue": "false"
+            }
+          ]
+        }
+      },
+      "name": "Check Non-Clicked Users",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -120
+      ],
+      "id": "336c61bf-d93a-4232-8e5a-c588250e0e79",
+      "credentials": {
+        "supabaseApi": {
+          "id": "AUYHZbq8ILSTe6gx",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ \n  $json.user && \n  $json.shop \n}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "name": "User Exists?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        920,
+        -120
+      ],
+      "id": "f775a4bb-2463-4daf-a0c6-11c6013703c2"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "589603180914143",
+        "recipientPhoneNumber": "={{ $('User Exists?').item.json.user }}",
+        "textBody": "={{ $json.message }}",
+        "additionalFields": {}
+      },
+      "name": "Send WhatsApp Reminder",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        -140
+      ],
+      "id": "cb18b826-9f29-4e1c-bbdc-6bc686a12240",
+      "webhookId": "53c8d7f5-28d0-4c86-8022-36d68233f0d5",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "ZvEv4hXtol3lnRNk",
+          "name": "WhatsApp account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "gutscheine",
+        "limit": 1,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "shop",
+              "condition": "eq",
+              "keyValue": "={{ $json.shop }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1240,
+        -140
+      ],
+      "id": "deb9a84f-a55e-492c-80ea-d113cc9fb833",
+      "name": "Get Gutschein  Date",
+      "credentials": {
+        "supabaseApi": {
+          "id": "AUYHZbq8ILSTe6gx",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "clicks",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "user",
+              "condition": "eq",
+              "keyValue": "={{ $(\"User Exists?\").item.json.user }}"
+            },
+            {
+              "keyName": "code",
+              "condition": "eq",
+              "keyValue": "={{ $(\"User Exists?\").item.json.code }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "reminder_sent",
+              "fieldValue": "true"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2060,
+        -140
+      ],
+      "id": "8d232164-4c0f-47cf-8a2f-b948df6d2e57",
+      "name": "Update",
+      "credentials": {
+        "supabaseApi": {
+          "id": "AUYHZbq8ILSTe6gx",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4526b258-cd44-40c9-b0b1-8adce6ec3669",
+              "name": "shop",
+              "value": "={{ $json.shop }}",
+              "type": "string"
+            },
+            {
+              "id": "9fbcad10-d556-4f56-b4c5-fa14ab07210b",
+              "name": "code",
+              "value": "={{ $json.code }}",
+              "type": "string"
+            },
+            {
+              "id": "28be3112-4ba7-428c-b8f5-40afbbff6fa5",
+              "name": "user",
+              "value": "={{ $json.user }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        980,
+        -380
+      ],
+      "id": "b36db776-f815-4ee4-88e5-1a3bbe2a1a6e",
+      "name": "Valuues to Set"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst updatedItems = items.map((item) => {\n  const shop = item.json.shop || '';\n  const gutschein = item.json.gutschein || '';\n  const wert = item.json.gutscheinwert || '';\n  const ablauf = item.json.ablauf_datum \n    ? new Date(item.json.ablauf_datum).toLocaleDateString(\"de-DE\") \n    : 'Unbekannt';\n  const shoplink = item.json.shoplink || '#';\n\n  const message = `🔔 Erinnerung: Dein Gutschein für ${shop} (${gutschein}) läuft bald ab!\n\n🎁 Wert: ${wert}\n⏳ Gültig bis: ${ablauf}\n👉 Gutschein einlösen: ${shoplink}\n\nJetzt einlösen & sparen! 💸`;\n\n  return { json: { message } };\n});\n\nreturn updatedItems;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1580,
+        -140
+      ],
+      "id": "6d4e3e89-6e29-4726-9940-5aab49435761",
+      "name": "Prepare Reminder Message1"
+    }
+  ],
+  "connections": {
+    "Every Minute": {
+      "main": [
+        [
+          {
+            "node": "Check Non-Clicked Users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Non-Clicked Users": {
+      "main": [
+        [
+          {
+            "node": "User Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User Exists?": {
+      "main": [
+        [
+          {
+            "node": "Get Gutschein  Date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Gutschein  Date": {
+      "main": [
+        [
+          {
+            "node": "Prepare Reminder Message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send WhatsApp Reminder": {
+      "main": [
+        [
+          {
+            "node": "Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valuues to Set": {
+      "main": [
+        []
+      ]
+    },
+    "Prepare Reminder Message1": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
